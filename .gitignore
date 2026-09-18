@@ -1,0 +1,20 @@
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local dev data (large / regenerated, not meant to be committed)
+data/
+map_info.json
+output.json
+
+# Environment / secrets
+.env
+
+# Editor/OS cruft
+.DS_Store
