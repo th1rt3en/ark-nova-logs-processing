@@ -39,7 +39,7 @@ def gameStateChange_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, mo
         game_state["found_p2_starting_strength"] = True
 
 
-def pDrawCards_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
+def pDrawCards_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, map_info, table_id):
     # Endgame draw
     if line["log"].endswith("from the deck (scoring cards)"):
         if line["args"]["player_id"] == p1_id:
@@ -73,12 +73,6 @@ def pDrawCards_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
                 "discarded_round": None,
                 "discarded_move": None,
             })
-    # Cards life cycle v1
-    if "card_names" in line["args"] and "scoringCard" not in line["args"]:
-        if line["args"]["player_id"] == p1_id:
-            p1_info["cards_drawn"].extend([arg["args"]["card_name"] for arg in line["args"]["card_names"]["args"].values() if isinstance(arg, dict)])
-        elif line["args"]["player_id"] == p2_id:
-            p2_info["cards_drawn"].extend([arg["args"]["card_name"] for arg in line["args"]["card_names"]["args"].values() if isinstance(arg, dict)])
     # Cards life cycle v2
     if "card_names" in line["args"] and "scoringCard" not in line["args"]:
         if move > 11:
@@ -105,7 +99,7 @@ def pDrawCards_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
             elif "Assertion" in line["log"]:
                 acquisition_method = "Assertion"
             elif "Pilfering effect" in line["log"]:
-                acquisition_method = "Pifler"
+                acquisition_method = "Pilfer"
             elif "Dominance" in line["log"]:
                 acquisition_method = "Dominance"
             elif """with <${type}> (${source})""" in line["log"]:
@@ -196,13 +190,13 @@ def pDrawCards_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
     # Drawing board hunt
     if "hunter effect" in line["log"] and len(line["args"]["cards"]) == 4:
         if not game_state["in_animals_action"] or (game_state["in_animals_action"] and all(a.upper() not in HUNT_ANIMALS for a in game_state["current_played_animals"])):
-            if line["args"]["player_id"] == p1_id:
+            if line["args"]["player_id"] == p1_id and map_info[table_id][p1_id].startswith("Map 13"):
                 p1_info["quadrant_trigger"].append({
                     "round": game_state["round"],
                     "move": move,
                     "quadrant": "hunt"
                 })
-            elif line["args"]["player_id"] == p2_id:
+            elif line["args"]["player_id"] == p2_id and map_info[table_id][p2_id].startswith("Map 13"):
                 p2_info["quadrant_trigger"].append({
                     "round": game_state["round"],
                     "move": move,
@@ -373,7 +367,7 @@ def pDiscardCards_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move
         elif line["args"]["player_id"] == p2_id:
             p2_info["adapt_history"][-1]["discard"] = [arg["args"]["card_name"] for arg in line["args"]["card_names"]["args"].values() if isinstance(arg, dict)]
     # Pouch history
-    if "You pouch" in line["log"]:
+    if "You pouch" in line["log"] and "appeal" in line["args"]["bonuses"] and line["args"]["bonuses"]["appeal"] > 0:
         if line["args"]["player_id"] == p1_id:
             p1_info["pouch_history"].append({
                 "round": game_state["round"],
@@ -403,7 +397,7 @@ def pDiscardCards_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move
                 "money": line["args"]["bonuses"]["money"]
             })
     # Glide history
-    if "Glide effect" in line["log"]:
+    if "Glide effect" in line["log"] and len(line["args"]["card_names"]["args"]) > 0:
         if line["args"]["player_id"] == p1_id:
             p1_info["glide_history"].append({
                 "round": game_state["round"],
@@ -470,7 +464,41 @@ def pDiscardCards_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move
                 "move": move,
                 "discard": line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"]
             })
-
+    # Marketing sponsor discard
+    if "to play a Sponsor card for money (Sponsors4 effect)" in line["log"]:
+        game_state["in_marketing_sponsors"] = True
+        if line["args"]["player_id"] == p1_id:
+            p1_info["marketing_sponsors_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "discard": line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"]
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["marketing_sponsors_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "discard": line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"]
+            })
+    # Digging history - dig from hand
+    if line["log"] == "You dig ${card_names} from your hand":
+        digging_cards = True if game_state["in_cards_action"] else False
+        if line["args"]["player_id"] == p1_id:
+            p1_info["digging_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "card": line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"],
+                "from_hand": True,
+                "digging_cards": digging_cards
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["digging_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "card": line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"],
+                "from_hand": True,
+                "digging_cards": digging_cards
+            })
+    
 
 def upgradeCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
     # Card upgrades
@@ -511,13 +539,20 @@ def releaseAnimal_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move
         elif line["args"]["player_id"] == p2_id:
             p2_info["has_round_1_release"] = True
             p2_info["round_1_release"] = line["args"]["card_name"]
+    from_enclosure = None
+    if "buildings" in line["args"] and line["args"]["buildings"]:
+        from_enclosure = line["args"]["buildings"][0]["type"]
+    elif "building" in line["args"] and line["args"]["building"]:
+        from_enclosure = line["args"]["building"]["type"]
     if line["args"]["player_id"] == p1_id:
         p1_info["released_animals"].append({
             "animal": line["args"]["card_name"],
             "move": move,
             "round": game_state["round"],
-            "from_enclosure": line["args"]["buildings"][0]["type"]
+            "from_enclosure": from_enclosure
         })
+        if line["args"]["card_name"].upper() in REEF_ANIMALS:
+            game_state["p1_reef_animals"].remove(line["args"]["card_name"])
         if "bonuses" in line["args"] and "appeal" in line["args"]["bonuses"]:
             game_state["p1_appeal"] -= line["args"]["bonuses"]["appeal"]
             p1_info["appeal_history"].append({
@@ -530,8 +565,10 @@ def releaseAnimal_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move
             "animal": line["args"]["card_name"],
             "move": move,
             "round": game_state["round"],
-            "from_enclosure": line["args"]["buildings"][0]["type"]
+            "from_enclosure": from_enclosure
         })
+        if line["args"]["card_name"].upper() in REEF_ANIMALS:
+            game_state["p2_reef_animals"].remove(line["args"]["card_name"])
         if "bonuses" in line["args"] and "appeal" in line["args"]["bonuses"]:
             game_state["p2_appeal"] -= line["args"]["bonuses"]["appeal"]
             p2_info["appeal_history"].append({
@@ -544,6 +581,11 @@ def releaseAnimal_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move
 def buyAnimal_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
     # Track played animals
     if line["args"]["card"]["location"] != "rescueStation":
+        building = "flocking"
+        if "buildings" in line["args"] and line["args"]["buildings"]:
+            building = ",".join(x["type"] for x in line["args"]["buildings"])
+        elif "building" in line["args"] and line["args"]["building"]:
+            building = line["args"]["building"]
         game_state["current_played_animals"].append(line["args"]["card_name"])
         if line["args"]["player_id"] == p1_id:
             p1_info["played_animals"].append({
@@ -553,7 +595,13 @@ def buyAnimal_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
                 "from_display": line["args"]["fromDisplay"],
                 "order": len(p1_info["played_animals"]) + 1,
                 "move": move,
+                "building": building
             })
+            if line["args"]["card_name"].upper() in REEF_ANIMALS:
+                game_state["p1_reef_animals"].append(line["args"]["card_name"])
+            if game_state["ignore_conditions_bonus_active"]:
+                p1_info["bonus_tile_history"][-1]["animal"] = line["args"]["card_name"]
+                game_state["ignore_conditions_bonus_active"] = False
             for card in p1_info["cards_life_cycle"]:
                 if card["card"] == line["args"]["card_name"] and not card["played_round"] and not card["discarded_round"]:
                     card["played_round"] = game_state["round"]
@@ -567,7 +615,13 @@ def buyAnimal_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
                 "from_display": line["args"]["fromDisplay"],
                 "order": len(p2_info["played_animals"]) + 1,
                 "move": move,
+                "building": building
             })
+            if line["args"]["card_name"].upper() in REEF_ANIMALS:
+                game_state["p2_reef_animals"].append(line["args"]["card_name"])
+            if game_state["ignore_conditions_bonus_active"]:
+                p2_info["bonus_tile_history"][-1]["animal"] = line["args"]["card_name"]
+                game_state["ignore_conditions_bonus_active"] = False
             for card in p2_info["cards_life_cycle"]:
                 if card["card"] == line["args"]["card_name"] and not card["played_round"] and not card["discarded_round"]:
                     card["played_round"] = game_state["round"]
@@ -579,12 +633,14 @@ def buyAnimal_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
             p1_info["tuck_history"].append({
                 "round": game_state["round"],
                 "move": move,
+                "card": line["args"]["card_name"],
                 "from_hand": not line["args"]["fromDisplay"]
             })
         elif line["args"]["player_id"] == p2_id:
             p2_info["tuck_history"].append({
                 "round": game_state["round"],
                 "move": move,
+                "card": line["args"]["card_name"],
                 "from_hand": not line["args"]["fromDisplay"]
             })
 
@@ -594,12 +650,15 @@ def playSponsor_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, 
     if line["args"]["player_id"] == p1_id:
         if line["args"]["card_name"] == "Waza Small Animal Program":
             game_state["p1_played_waza_small"] = True
+        elif line["args"]["card_name"] == "Quarantine Lab":
+            game_state["qlab_owner_id"] = p1_id
         p1_info["played_sponsors"].append({
             "sponsor": line["args"]["card_name"],
             "round": game_state["round"],
             "order": len(p1_info["played_sponsors"]) + 1,
             "from_display": line["args"]["fromDisplay"],
             "move": move,
+            "cost": 0,
         })
         for card in p1_info["cards_life_cycle"]:
             if card["card"] == line["args"]["card_name"] and not card["played_round"] and not card["discarded_round"]:
@@ -609,12 +668,15 @@ def playSponsor_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, 
     elif line["args"]["player_id"] == p2_id:
         if line["args"]["card_name"] == "Waza Small Animal Program":
             game_state["p2_played_waza_small"] = True
+        elif line["args"]["card_name"] == "Quarantine Lab":
+            game_state["qlab_owner_id"] = p2_id
         p2_info["played_sponsors"].append({
             "sponsor": line["args"]["card_name"],
             "round": game_state["round"],
             "order": len(p2_info["played_sponsors"]) + 1,
             "from_display": line["args"]["fromDisplay"],
             "move": move,
+            "cost": 0,
         })
         for card in p2_info["cards_life_cycle"]:
             if card["card"] == line["args"]["card_name"] and not card["played_round"] and not card["discarded_round"]:
@@ -635,6 +697,19 @@ def playSponsor_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, 
                 "move": move,
                 "card": line["args"]["card_name"]
             })
+    # Marketing sponsors history
+    if line["args"]["player_id"] == p1_id:
+        if len(p1_info["marketing_sponsors_history"]) and "card" not in p1_info["marketing_sponsors_history"][-1]:
+            p1_info["marketing_sponsors_history"][-1]["card"] = line["args"]["card_name"]
+        if game_state["in_marketing_action"]:
+            p1_info["marketing_history"][-1]["card"] = line["args"]["card_name"]
+            game_state["in_marketing_action"] = False
+    if line["args"]["player_id"] == p2_id:
+        if len(p2_info["marketing_sponsors_history"]) and "card" not in p2_info["marketing_sponsors_history"][-1]:
+            p2_info["marketing_sponsors_history"][-1]["card"] = line["args"]["card_name"]
+        if game_state["in_marketing_action"]:
+            p2_info["marketing_history"][-1]["card"] = line["args"]["card_name"]
+            game_state["in_marketing_action"] = False
 
 
 def buyBuilding_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
@@ -704,6 +779,14 @@ def buyBuilding_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
                 "sponsor": line["args"]["building"]["type"],
                 "location": _format_location(line["args"]["building"]["x"], line["args"]["building"]["y"], line["args"]["building"]["rotation"])
             })
+    # Glide kiosk
+    if "for free" in line["log"] and line["args"]["building"]["type"] == "kiosk":
+        if line["args"]["player_id"] == p1_id:
+            if len(p1_info["glide_history"]) and len(p1_info["glide_history"][-1]["glided"]) > len(p1_info["glide_history"][-1]["effects"]):
+                p1_info["glide_history"][-1]["effects"].append("kiosk")
+        elif line["args"]["player_id"] == p2_id:
+            if len(p2_info["glide_history"]) and len(p2_info["glide_history"][-1]["glided"]) > len(p2_info["glide_history"][-1]["effects"]):
+                p2_info["glide_history"][-1]["effects"].append("kiosk")
     # Park bonus
     if "for free" in line["log"] and line["args"]["building"]["type"] in ["large-bird-aviary", "reptile-house", "large-aquarium"] and game_state["doing_project"]:
         if line["args"]["player_id"] == p1_id:
@@ -729,6 +812,9 @@ def buyBuilding_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
             "id": line["args"]["building"]["id"],
             "location": _format_location(line["args"]["building"]["x"], line["args"]["building"]["y"], line["args"]["building"]["rotation"])
         })
+        if game_state["in_engineer_effect"]:
+            game_state["in_engineer_effect"] = False
+            p1_info["engineer_history"][-1]["building"] = line["args"]["building"]["type"]
     elif line["args"]["player_id"] == p2_id:
         p2_info["building_history"].append({
             "round": game_state["round"],
@@ -737,6 +823,9 @@ def buyBuilding_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
             "id": line["args"]["building"]["id"],
             "location": _format_location(line["args"]["building"]["x"], line["args"]["building"]["y"], line["args"]["building"]["rotation"])
         })
+        if game_state["in_engineer_effect"]:
+            game_state["in_engineer_effect"] = False
+            p2_info["engineer_history"][-1]["building"] = line["args"]["building"]["type"]
 
 
 def slideMeeples_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, prev_line):
@@ -847,10 +936,11 @@ def slideMeeples_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move,
                 "leeching": line["args"]["card"]["location"].startswith("projects_"),
                 "slot": line["args"]["slot"],
                 "move": move,
+                "cost": 0,
             })
             for card in p1_info["cards_life_cycle"]:
                 if card["card"] == line["args"]["card_name"] and not card["played_round"] and not card["discarded_round"]:
-                    card["played_round"] = round
+                    card["played_round"] = game_state["round"]
                     card["played_move"] = move
                     break
         elif line["args"]["player_id"] == p2_id:
@@ -862,12 +952,33 @@ def slideMeeples_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move,
                 "leeching": line["args"]["card"]["location"].startswith("projects_"),
                 "slot": line["args"]["slot"],
                 "move": move,
+                "cost": 0,
             })
             for card in p2_info["cards_life_cycle"]:
                 if card["card"] == line["args"]["card_name"] and not card["played_round"] and not card["discarded_round"]:
-                    card["played_round"] = round
+                    card["played_round"] = game_state["round"]
                     card["played_move"] = move
                     break
+    # Extra shift history
+    if line["log"] == "${player_name} takes ${n} worker(s) back from ${source} to their notepad (Extra Shift effect)":
+        reef = False
+        if game_state["in_reef_effect"]:
+            reef = True
+            game_state["in_reef_effect"] = False
+        if line["args"]["player_id"] == p1_id:
+            p1_info["extra_shift_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "zone": line["args"]["source"],
+                "reef": reef,
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["extra_shift_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "zone": line["args"]["source"],
+                "reef": reef,
+            })
 
 
 def advanceBreak_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
@@ -943,6 +1054,8 @@ def takeBonus_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
     # 16 rep bonus
     if "source" in line["args"] and line["args"]["source"] == "maxing out reputation":
         bonus = line["args"]["bonus_desc"]["args"]["bonus_raw_desc"]
+        if bonus == "1 x Fac":
+            bonus = bonus.replace("Fac", "University")
         if line["args"]["player_id"] == p1_id:
             p1_info["16rep_history"].append({
                 "round": game_state["round"],
@@ -958,31 +1071,44 @@ def takeBonus_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
     # Geo cube history
     if "source" in line["args"] and line["args"]["source"] == "Map 9 effect":
         if line["args"]["player_id"] == p1_id:
-            p1_info["geo_cube_history"].append({
-                "round": game_state["round"],
-                "move": move,
-                "bonus": line["args"]["bonus_desc"]["args"]["bonus_type"]
-            })
+            p1_info["geo_cube_history"][-1]["bonus"] = line["args"]["bonus_desc"]["args"]["bonus_type"]
         elif line["args"]["player_id"] == p2_id:
-            p2_info["geo_cube_history"].append({
-                "round": game_state["round"],
-                "move": move,
-                "bonus": line["args"]["bonus_desc"]["args"]["bonus_type"]
-            })
+            p2_info["geo_cube_history"][-1]["bonus"] = line["args"]["bonus_desc"]["args"]["bonus_type"]
     # Snap handsize token
     if line["args"]["bonus_desc"]["args"]["bonus_type"] == "bonus-increased-hand":
         game_state["snapping_handsize_token"] = True
+    # Marketing token
+    if line["args"]["bonus_desc"]["args"]["bonus_type"] == "bonus-sponsor":
+        # Marketing token base
+        if line["args"]["bonus_desc"]["args"]["bonus_source_type"] == "bonus":
+            game_state["base_marketing_token"] = True
+            if line["args"]["player_id"] == p1_id:
+                p1_info["bonus_tile_history"].append({
+                    "round": game_state["round"],
+                    "move": move,
+                    "tile": "bonus-sponsor",
+                    "animal": None
+                })
+            elif line["args"]["player_id"] == p2_id:
+                p2_info["bonus_tile_history"].append({
+                    "round": game_state["round"],
+                    "move": move,
+                    "tile": "bonus-sponsor",
+                    "animal": None
+                })
+        elif line["args"]["bonus_desc"]["args"]["bonus_source_type"] == "incomeBonusSpace":
+            game_state["obs_marketing"] = True
 
 
 def updateInitialActionCardSelection_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, log):
     # Action cards draft
-    if log["channel"].split("p")[-1] == str(p1_id) and not p1_info["first_draft"]:
+    if line["type"] == "updateInitialActionCardSelection" and log["channel"].split("p")[-1] == str(p1_id) and not p1_info["first_draft"]:
         p1_info["first_draft"] = line["args"]["args"]["_private"]["selection"]
-    elif log["channel"].split("p")[-1] == str(p1_id) and not p1_info["second_draft"]:
+    elif line["type"] == "updateInitialActionCardSelection" and log["channel"].split("p")[-1] == str(p1_id) and not p1_info["second_draft"]:
         p1_info["second_draft"] = line["args"]["args"]["_private"]["selection"]
-    elif log["channel"].split("p")[-1] == str(p2_id) and not p2_info["first_draft"]:
+    elif line["type"] == "updateInitialActionCardSelection" and log["channel"].split("p")[-1] == str(p2_id) and not p2_info["first_draft"]:
         p2_info["first_draft"] = line["args"]["args"]["_private"]["selection"]
-    elif log["channel"].split("p")[-1] == str(p2_id) and not p2_info["second_draft"]:
+    elif line["type"] == "updateInitialActionCardSelection" and log["channel"].split("p")[-1] == str(p2_id) and not p2_info["second_draft"]:
         p2_info["second_draft"] = line["args"]["args"]["_private"]["selection"]
 
     # Action cards draft v2
@@ -1005,7 +1131,7 @@ def updateInitialActionCardSelection_handler(line, p1_info, p2_info, p1_id, p2_i
             })
 
 
-def getBonuses_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
+def getBonuses_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, map_info, table_id):
     # CP gain
     if "conservation" in line["args"]["bonuses"]:
         if line["args"]["player_id"] == p1_id:
@@ -1216,8 +1342,10 @@ def getBonuses_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
                 p1_info["money_income_history"][-1]["appeal"] = line["args"]["bonuses"]["money"]
             elif "source" in line["args"] and line["args"]["source"] == "kiosk income":
                 p1_info["money_income_history"][-1]["kiosk"] = line["args"]["bonuses"]["money"]
-            elif "source" in line["args"] and line["args"]["source"] == "map income":
+            elif "source" in line["args"] and (line["args"]["source"] == "map income" or line["args"]["source"] == "Map 13 quarter bonus"):
                 p1_info["money_income_history"][-1]["map"] = line["args"]["bonuses"]["money"]
+            elif "source" in line["args"] and line["args"]["source"] == "map bonus space":
+                p1_info["money_income_history"][-1]["bonus"] = line["args"]["bonuses"]["money"]
             else:
                 p1_info["money_income_history"][-1]["sponsors"] = line["args"]["bonuses"]["money"]
             p1_info["money_income_history"][-1]["overall"] += line["args"]["bonuses"]["money"]
@@ -1226,8 +1354,10 @@ def getBonuses_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
                 p2_info["money_income_history"][-1]["appeal"] = line["args"]["bonuses"]["money"]
             elif "source" in line["args"] and line["args"]["source"] == "kiosk income":
                 p2_info["money_income_history"][-1]["kiosk"] = line["args"]["bonuses"]["money"]
-            elif "source" in line["args"] and line["args"]["source"] == "map income":
+            elif "source" in line["args"] and (line["args"]["source"] == "map income" or line["args"]["source"] == "Map 13 quarter bonus"):
                 p2_info["money_income_history"][-1]["map"] = line["args"]["bonuses"]["money"]
+            elif "source" in line["args"] and line["args"]["source"] == "map bonus space":
+                p2_info["money_income_history"][-1]["bonus"] = line["args"]["bonuses"]["money"]
             else:
                 p2_info["money_income_history"][-1]["sponsors"] = line["args"]["bonuses"]["money"]
             p2_info["money_income_history"][-1]["overall"] += line["args"]["bonuses"]["money"]
@@ -1256,6 +1386,150 @@ def getBonuses_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
             p2_info["x_asso_history"].append({
                 "round": game_state["round"],
                 "move": move
+            })
+    # Appeal animals
+    if "source" in line["args"] and line["args"]["source"] == "Animals3 ability":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["appeal_animals_history"].append({
+                "round": game_state["round"],
+                "move": move
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["appeal_animals_history"].append({
+                "round": game_state["round"],
+                "move": move
+            })
+    # Mark animals rep
+    if "source" in line["args"] and line["args"]["source"] == "Animals4 bonus":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["mark_1rep_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "card": game_state["current_played_animals"][-1]
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["mark_1rep_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "card": game_state["current_played_animals"][-1]
+            })
+    # Shark attack history
+    if "source" in line["args"] and line["args"]["source"] == "Shark Attack":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["shark_attack_history"][-1]["appeal"] = line["args"]["bonuses"].get("appeal", 0)
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["shark_attack_history"][-1]["appeal"] = line["args"]["bonuses"].get("appeal", 0)
+    # Trade history
+    if "${player_name} trades" in line["log"]:
+        action = None
+        if game_state["in_animals_action"]:
+            action = "animals"
+        elif game_state["in_sponsors_action"]:
+            action = "sponsors"
+        elif game_state["doing_project"]:
+            action = "association"
+        if line["args"]["player_id"] == p1_id:
+            p1_info["trade_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "lose": [k for k, v in line["args"]["bonuses"].items() if v < 0][0],
+                "gain": [k for k, v in line["args"]["bonuses"].items() if v > 0][0],
+                "action": action
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["trade_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "lose": [k for k, v in line["args"]["bonuses"].items() if v < 0][0],
+                "gain": [k for k, v in line["args"]["bonuses"].items() if v > 0][0],
+                "action": action
+            })
+    # Pay for clever cards
+    if line["log"] == "${player_name} pays ${bonuses_desc} for ${source}" and "source" in line["args"] and line["args"]["source"] == "Cards4 effect":
+        game_state["paid_for_clever_cards"] = True
+    # Marketing history
+    if "source" in line["args"] and line["args"]["source"] == "buying sponsor card":
+        game_state["in_marketing_action"] = True
+        source = None
+        if game_state["base_marketing_token"]:
+            source = "Base Marketing Token" 
+            game_state["base_marketing_token"] = False
+        elif game_state["obs_marketing"]:
+            source = "OBS Marketing"
+            game_state["obs_marketing"] = False
+        elif game_state["in_animals_action"] and "Loggerhead Sea Turtle" in game_state["current_played_animals"]:
+            source = "Loggerhead Sea Turtle"
+        elif game_state["in_marketing_sponsors"]:
+            source = "Marketing Sponsors"
+            game_state["in_marketing_sponsors"] = False
+        elif game_state["in_mw_marketing_token"]:
+            source = "MW Marketing Token"
+            game_state["in_mw_marketing_token"] = False
+        
+        if line["args"]["player_id"] == p1_id:
+            if not source:
+                if game_state["doing_project"] and map_info[table_id][p1_id].endswith("Observation Tower"):
+                    source = "OBS Marketing"
+                elif p1_info["building_history"] and move - 1 == p1_info["building_history"][-1]["move"]:
+                    source = "Placement Bonus"
+            p1_info["marketing_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "cost": abs(line["args"]["bonuses"].get("money", 0)),
+                "source": source
+            })
+        elif line["args"]["player_id"] == p2_id:
+            if not source:
+                if game_state["doing_project"] and map_info[table_id][p2_id].endswith("Observation Tower"):
+                    source = "OBS Marketing"
+                elif p2_info["building_history"] and move - 1 == p2_info["building_history"][-1]["move"]:
+                    source = "Placement Bonus"
+            p2_info["marketing_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "cost": abs(line["args"]["bonuses"].get("money", 0)),
+                "source": source
+            })
+    # Placement bonus history
+    if "source" in line["args"] and line["args"]["source"] == "placement bonus":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["placement_bonus_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "bonus": ",".join(f"{v} {k}" for k, v in line["args"]["bonuses"].items())
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["placement_bonus_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "bonus": ",".join(f"{v} {k}" for k, v in line["args"]["bonuses"].items())
+            })
+    # Cost of playing from display
+    if "source" in line["args"] and line["args"]["source"] == "playing sponsor from reputation range":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["played_sponsors"][-1]["cost"] = abs(line["args"]["bonuses"].get("money", 0))
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["played_sponsors"][-1]["cost"] = abs(line["args"]["bonuses"].get("money", 0))
+    elif "source" in line["args"] and line["args"]["source"] == "supporting conservation project from reputation range":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["played_projects"][-1]["cost"] = abs(line["args"]["bonuses"].get("money", 0))
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["played_projects"][-1]["cost"] = abs(line["args"]["bonuses"].get("money", 0))
+    # Iconic history
+    if "source" in line["args"] and line["args"]["source"] == "Iconic animal":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["iconic_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "appeal": line["args"]["bonuses"]["appeal"] if "appeal" in line["args"]["bonuses"] else 0,
+                "animal": game_state["current_played_animals"][-1]
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["iconic_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "appeal": line["args"]["bonuses"]["appeal"] if "appeal" in line["args"]["bonuses"] else 0,
+                "animal": game_state["current_played_animals"][-1]
             })
     # Endgame scoring
     if game_state["end_game_triggered"]:
@@ -1375,7 +1649,6 @@ def sponsorMagnet_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move
             "cards": [arg["args"]["card_name"] for arg in line["args"]["card_names"]["args"].values() if isinstance(arg, dict)],
             "source": source
         })
-        p1_info["cards_drawn"].extend([arg["args"]["card_name"] for arg in line["args"]["card_names"]["args"].values() if isinstance(arg, dict)])
         for args in line["args"]["card_names"]["args"].values():
             if isinstance(args, dict):
                 p1_info["cards_life_cycle"].append({
@@ -1395,7 +1668,6 @@ def sponsorMagnet_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move
             "cards": [arg["args"]["card_name"] for arg in line["args"]["card_names"]["args"].values() if isinstance(arg, dict)],
             "source": source
         })
-        p2_info["cards_drawn"].extend([arg["args"]["card_name"] for arg in line["args"]["card_names"]["args"].values() if isinstance(arg, dict)])
         for args in line["args"]["card_names"]["args"].values():
             if isinstance(args, dict):
                 p2_info["cards_life_cycle"].append({
@@ -1427,6 +1699,7 @@ def startBreak_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
         "kiosk": 0,
         "map": 0,
         "sponsors": 0,
+        "bonus": 0,
         "overall": 0,
     })
     p2_info["money_income_history"].append({
@@ -1435,6 +1708,7 @@ def startBreak_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
         "kiosk": 0,
         "map": 0,
         "sponsors": 0,
+        "bonus": 0,
         "overall": 0,
     })
 
@@ -1475,12 +1749,12 @@ def chooseActionCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, m
     if game_state["in_hypno"]:
         if line["args"]["player_id"] == p1_id:
             p1_info["hypno_history"][-1]["action"] = line["args"]["actionCard"]["type"]
-            p1_info["hypno_history"][-1]["strength"] = line["args"]["strength"]
-            p1_info["hypno_history"][-1]["x_token_spent"] = int(p1_info["hypno_history"][-1]["strength"]) - line["args"]["actionCard"]["strength"]
+            p1_info["hypno_history"][-1]["strength"] = int(line["args"]["strength"])
+            p1_info["hypno_history"][-1]["x_token_spent"] = max(int(p1_info["hypno_history"][-1]["strength"]) - line["args"]["actionCard"]["strength"], 0)
         elif line["args"]["player_id"] == p2_id:
             p2_info["hypno_history"][-1]["action"] = line["args"]["actionCard"]["type"]
-            p2_info["hypno_history"][-1]["strength"] = line["args"]["strength"]
-            p2_info["hypno_history"][-1]["x_token_spent"] = int(p2_info["hypno_history"][-1]["strength"]) - line["args"]["actionCard"]["strength"]
+            p2_info["hypno_history"][-1]["strength"] = int(line["args"]["strength"])
+            p2_info["hypno_history"][-1]["x_token_spent"] = max(int(p2_info["hypno_history"][-1]["strength"]) - line["args"]["actionCard"]["strength"], 0)
         game_state["in_hypno"] = False
     # Animals action
     if line["args"]["action_card_type"] == "Animals":
@@ -1490,7 +1764,7 @@ def chooseActionCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, m
                 "move": move,
                 "round": game_state["round"],
                 "strength": line["args"]["strength"],
-                "x_token_spent": int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]),
+                "x_token_spent": max(int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]), 0),
                 "upgraded": line["args"]["action_card_level"] == "II",
             })
         elif line["args"]["player_id"] == p2_id:
@@ -1498,7 +1772,7 @@ def chooseActionCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, m
                 "move": move,
                 "round": game_state["round"],
                 "strength": line["args"]["strength"],
-                "x_token_spent": int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]),
+                "x_token_spent": max(int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]), 0),
                 "upgraded": line["args"]["action_card_level"] == "II",
             })
     # Sponsors action
@@ -1509,7 +1783,7 @@ def chooseActionCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, m
                 "move": move,
                 "round": game_state["round"],
                 "strength": line["args"]["strength"],
-                "x_token_spent": int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]),
+                "x_token_spent": max(int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]), 0),
                 "upgraded": line["args"]["action_card_level"] == "II",
             })
         elif line["args"]["player_id"] == p2_id:
@@ -1517,7 +1791,7 @@ def chooseActionCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, m
                 "move": move,
                 "round": game_state["round"],
                 "strength": line["args"]["strength"],
-                "x_token_spent": int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]),
+                "x_token_spent": max(int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]), 0),
                 "upgraded": line["args"]["action_card_level"] == "II",
             })
     # Asso action
@@ -1528,7 +1802,7 @@ def chooseActionCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, m
                 "move": move,
                 "round": game_state["round"],
                 "strength": line["args"]["strength"],
-                "x_token_spent": int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]),
+                "x_token_spent": max(int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]), 0),
                 "upgraded": line["args"]["action_card_level"] == "II",
                 "partner_zoo": None,
                 "university": None,
@@ -1540,7 +1814,7 @@ def chooseActionCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, m
                 "move": move,
                 "round": game_state["round"],
                 "strength": line["args"]["strength"],
-                "x_token_spent": int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]),
+                "x_token_spent": max(int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]), 0),
                 "upgraded": line["args"]["action_card_level"] == "II",
                 "partner_zoo": None,
                 "university": None,
@@ -1555,7 +1829,7 @@ def chooseActionCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, m
                 "move": move,
                 "round": game_state["round"],
                 "strength": line["args"]["strength"],
-                "x_token_spent": int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]),
+                "x_token_spent": max(int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]), 0),
                 "upgraded": line["args"]["action_card_level"] == "II",
                 "1_size": [],
                 "2_size": [],
@@ -1575,7 +1849,7 @@ def chooseActionCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, m
                 "move": move,
                 "round": game_state["round"],
                 "strength": line["args"]["strength"],
-                "x_token_spent": int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]),
+                "x_token_spent": max(int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]), 0),
                 "upgraded": line["args"]["action_card_level"] == "II",
                 "1_size": [],
                 "2_size": [],
@@ -1598,46 +1872,51 @@ def chooseActionCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, m
                 "move": move,
                 "round": game_state["round"],
                 "strength": line["args"]["strength"],
-                "x_token_spent": int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]),
+                "x_token_spent": max(int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]), 0),
                 "upgraded": line["args"]["action_card_level"] == "II",
+                "type": line["args"]["actionCard"]["type"] if "type" in line["args"]["actionCard"] else None,
             })
         elif line["args"]["player_id"] == p2_id:
             p2_info["cards_action_history"].append({
                 "move": move,
                 "round": game_state["round"],
                 "strength": line["args"]["strength"],
-                "x_token_spent": int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]),
+                "x_token_spent": max(int(line["args"]["strength"]) - int(line["args"]["actionCard"]["strength"]), 0),
                 "upgraded": line["args"]["action_card_level"] == "II",
+                "type": line["args"]["actionCard"]["type"] if "type" in line["args"]["actionCard"] else None,
             })
     if len( game_state["action_cards_id_map"]) < 10:
         action_card_id = line["args"]["actionCard"]["id"]
         action_card_type = line["args"]["actionCard"]["type"]
         game_state["action_cards_id_map"][action_card_id] = action_card_type
-    # Lake determination
-    if game_state["p1_in_lake_determination"] or game_state["p2_in_lake_determination"]:
+    # Determination history
+    if game_state["p1_in_determination"] or game_state["p2_in_determination"]:
         if line["args"]["player_id"] == p1_id:
-            p1_info["lake_determination"] = {
+            p1_info["determination_history"].append({
                 "round": game_state["round"],
                 "move": move,
-                "action": line["args"]["action_card_name"]
-            }
-            game_state["p1_in_lake_determination"] = False
+                "action": line["args"]["action_card_name"],
+                "source": game_state["determination_source"]
+            })
+            game_state["p1_in_determination"] = False
         elif line["args"]["player_id"] == p2_id:
-            p2_info["lake_determination"] = {
+            p2_info["determination_history"].append({
                 "round": game_state["round"],
                 "move": move,
-                "action": line["args"]["action_card_name"]
-            }
-            game_state["p2_in_lake_determination"] = False
+                "action": line["args"]["action_card_name"],
+                "source": game_state["determination_source"]
+            })
+            game_state["p2_in_determination"] = False
+    # Deter asso
+    if game_state["in_deter_asso"]:
+        game_state["in_deter_asso"] = False
+        if line["args"]["player_id"] == p1_id:
+            p1_info["deter_asso_history"][-1]["action"] = line["args"]["action_card_name"]
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["deter_asso_history"][-1]["action"] = line["args"]["action_card_name"]
 
 
 def actionCardCleanup_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, log, map_info, table_id):
-    game_state["in_animals_action"] = False
-    game_state["in_asso_action"] = False
-    game_state["in_sponsors_action"] = False
-    game_state["in_build_action"] = False
-    game_state["in_cards_action"] = False
-    game_state["current_played_animals"] = []
     if line["args"]["player_id"] == p1_id:
         if (not len(p1_info["turn_history"]) or p1_info["turn_history"][-1]["end_move"]) and log["data"][0]["type"] == "getBonuses":
             p1_info["turn_history"].append({
@@ -1657,18 +1936,18 @@ def actionCardCleanup_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, 
         if len(p1_info["turn_history"]) and not p1_info["turn_history"][-1]["end_move"]:
             p1_info["turn_history"][-1]["end_move"] = move - 1
     # X back
-    if log["data"][0]["type"] == "getBonuses" and "bonuses" in log["data"][0]["args"] and "xtoken" in log["data"][0]["args"]["bonuses"]:
+    if log["data"][0]["type"] == "getBonuses" and "bonuses" in log["data"][0]["args"] and "xtoken" in log["data"][0]["args"]["bonuses"] and "source" not in log["data"][0]["args"] and "Trade effect" not in log["data"][0]["log"]:
         if line["args"]["player_id"] == p1_id:
             p1_info["xback_history"].append({
                 "move": move,
                 "round": game_state["round"],
-                "action": line["args"]["action_card_name"]
+                "action": line["args"]["action_card_name"] if "action_card_name" in line["args"] else line["args"]["card_type"]
             })
         elif line["args"]["player_id"] == p2_id:
             p2_info["xback_history"].append({
                 "move": move,
                 "round": game_state["round"],
-                "action": line["args"]["action_card_name"]
+                "action": line["args"]["action_card_name"] if "action_card_name" in line["args"] else line["args"]["card_type"]
             })
         # Hypno x back
         if game_state["in_hypno"]:
@@ -1681,51 +1960,102 @@ def actionCardCleanup_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, 
                 p1_info["hypno_history"][-1]["action"] = "x-back"
                 p1_info["hypno_history"][-1]["strength"] = 0
                 p1_info["hypno_history"][-1]["x_token_spent"] = 0
-        # Lake determination x back
-        if game_state["p1_in_lake_determination"] or game_state["p2_in_lake_determination"]:
+        # Determination x back
+        if game_state["p1_in_determination"] or game_state["p2_in_determination"]:
             if line["args"]["player_id"] == p1_id:
-                p1_info["lake_determination"] = {
+                p1_info["determination_history"].append({
                     "round": game_state["round"],
                     "move": move,
-                    "action": "xback"
-                }
-                game_state["p1_in_lake_determination"] = False
+                    "action": "x-back",
+                    "source": game_state["determination_source"]
+                })
+                game_state["p1_in_determination"] = False
             elif line["args"]["player_id"] == p2_id:
-                p2_info["lake_determination"] = {
+                p2_info["determination_history"].append({
                     "round": game_state["round"],
                     "move": move,
-                    "action": "xback"
-                }
-                game_state["p2_in_lake_determination"] = False
+                    "action": "x-back",
+                    "source": game_state["determination_source"]
+                })
+                game_state["p2_in_determination"] = False
+        # Deter asso x back
+        if game_state["in_deter_asso"]:
+            game_state["in_deter_asso"] = False
+            if line["args"]["player_id"] == p1_id:
+                p1_info["deter_asso_history"][-1]["action"] = "x-back"
+            elif line["args"]["player_id"] == p2_id:
+                p2_info["deter_asso_history"][-1]["action"] = "x-back"
+    # Eagle determination x back
+    if (game_state["p1_in_determination"] and p1_info["xtoken_history"] and move - 1 <= p1_info["xtoken_history"][-1]["move"] <= move) or (game_state["p2_in_determination"] and p2_info["xtoken_history"] and move - 1 <= p2_info["xtoken_history"][-1]["move"] <= move):
+        if line["args"]["player_id"] == p1_id:
+            p1_info["determination_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "action": "x-back",
+                "source": game_state["determination_source"]
+            })
+            p1_info["xback_history"].append({
+                "move": move,
+                "round": game_state["round"],
+                "action": line["args"]["action_card_name"] if "action_card_name" in line["args"] else line["args"]["card_type"]
+            })
+            game_state["p1_in_determination"] = False
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["determination_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "action": "x-back",
+                "source": game_state["determination_source"]
+            })
+            p2_info["xback_history"].append({
+                "move": move,
+                "round": game_state["round"],
+                "action": line["args"]["action_card_name"] if "action_card_name" in line["args"] else line["args"]["card_type"]
+            })
+            game_state["p2_in_determination"] = False
+                
     # Boost history
     if "Boost effect" in line["log"]:
         if line["args"]["player_id"] == p1_id:
             p1_info["boost_history"].append({
                 "round": game_state["round"],
                 "move": move,
-                "action": line["args"]["action_card_name"],
+                "action": line["args"]["action_card_name"] if "action_card_name" in line["args"] else line["args"]["card_type"],
                 "strength": line["args"]["position"]
             })
         elif line["args"]["player_id"] == p2_id:
             p2_info["boost_history"].append({
                 "round": game_state["round"],
                 "move": move,
-                "action": line["args"]["action_card_name"],
+                "action": line["args"]["action_card_name"] if "action_card_name" in line["args"] else line["args"]["card_type"],
                 "strength": line["args"]["position"]
             })
     # Clever history
     if "Clever effect" in line["log"]:
+        clever_cards = False
+        cost = 0
+        if game_state["paid_for_clever_cards"]:
+            cost = 2
+            game_state["paid_for_clever_cards"] = False
         if line["args"]["player_id"] == p1_id:
+            if p1_info["cards_action_history"] and p1_info["turn_history"][-1]["start_move"] <= p1_info["cards_action_history"][-1]["move"] and p1_info["cards_action_history"][-1]["type"] == "Cards4":
+                clever_cards = True
             p1_info["clever_history"].append({
                 "round": game_state["round"],
                 "move": move,
-                "action": line["args"]["action_card_name"]
+                "action": line["args"]["action_card_name"] if "action_card_name" in line["args"] else line["args"]["card_type"],
+                "clever_cards": clever_cards,
+                "cost": cost
             })
         elif line["args"]["player_id"] == p2_id:
+            if p2_info["cards_action_history"] and p2_info["turn_history"][-1]["start_move"] <= p2_info["cards_action_history"][-1]["move"] and p2_info["cards_action_history"][-1]["type"] == "Cards4":
+                clever_cards = True
             p2_info["clever_history"].append({
                 "round": game_state["round"],
                 "move": move,
-                "action": line["args"]["action_card_name"]
+                "action": line["args"]["action_card_name"] if "action_card_name" in line["args"] else line["args"]["card_type"],
+                "clever_cards": clever_cards,
+                "cost": cost
             })
     # Project rewards edge case handling and clean up
     if game_state["doing_project"]:
@@ -1760,19 +2090,33 @@ def actionCardCleanup_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, 
         if game_state["current_project_reward"]["player_id"] == p1_id:
             if "reward" not in game_state["current_project_reward"] and len(p1_info["project_rewards"]) == 6:
                 taken_rewards = set(r["reward"] for r in p1_info["project_rewards"])
-                game_state["current_project_reward"]["reward"] = list(BASE_PROJECT_REWARDS - taken_rewards)[0]
+                if list(BASE_PROJECT_REWARDS - taken_rewards):
+                    game_state["current_project_reward"]["reward"] = list(BASE_PROJECT_REWARDS - taken_rewards)[0]
+                else:
+                    game_state["current_project_reward"]["reward"] = "NA"
             del game_state["current_project_reward"]["player_id"]
             game_state["current_project_reward"]["order"] = len(p1_info["project_rewards"]) + 1
             p1_info["project_rewards"].append(game_state["current_project_reward"])
         elif game_state["current_project_reward"]["player_id"] == p2_id:
             if "reward" not in game_state["current_project_reward"] and len(p2_info["project_rewards"]) == 6:
                 taken_rewards = set(r["reward"] for r in p2_info["project_rewards"])
-                game_state["current_project_reward"]["reward"] = list(BASE_PROJECT_REWARDS - taken_rewards)[0]
+                if list(BASE_PROJECT_REWARDS - taken_rewards):
+                    game_state["current_project_reward"]["reward"] = list(BASE_PROJECT_REWARDS - taken_rewards)[0]
+                else:
+                    game_state["current_project_reward"]["reward"] = "NA"
             del game_state["current_project_reward"]["player_id"]
             game_state["current_project_reward"]["order"] = len(p2_info["project_rewards"]) + 1
             p2_info["project_rewards"].append(game_state["current_project_reward"])
         game_state["doing_project"] = False
         game_state["current_project_reward"] = {}
+
+    game_state["in_animals_action"] = False
+    game_state["in_asso_action"] = False
+    game_state["in_sponsors_action"] = False
+    game_state["in_build_action"] = False
+    game_state["in_cards_action"] = False
+    game_state["current_played_animals"] = []
+    game_state["in_reef_effect"] = False
 
 
 def finalScoring_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
@@ -1785,7 +2129,9 @@ def finalScoring_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move)
 def snapCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
     if "snaps" in line["log"]:
         source = None
-        if game_state["in_break_income"] or game_state["doing_project"]:
+        if game_state["snapping_handsize_token"]:
+            source = "Snap Handsize Token"
+        elif game_state["in_break_income"] or game_state["doing_project"]:
             source = "Snap Income"
         elif game_state["in_animals_action"]:
             if line["args"]["player_id"] == p1_id and game_state["p1_played_waza_small"] and all(animal.upper() in SMALL_ANIMALS for animal in game_state["current_played_animals"]):
@@ -1836,6 +2182,30 @@ def snapCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
             })
             if source == "Marketing Sponsors":
                 p2_info["snap_sponsors_history"][-1]["card"] = line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"]
+    # Draw from rep range but BGA marked as snapCard because they are really smart
+    else:
+        if line["args"]["player_id"] == p1_id:
+            p1_info["cards_life_cycle"].append({
+                "card": line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"],
+                "acquired_round": game_state["round"],
+                "acquired_move": move,
+                "acquisition_method": "Draw from rep range",
+                "played_round": None,
+                "played_move": None,
+                "discarded_round": None,
+                "discarded_move": None,
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["cards_life_cycle"].append({
+                "card": line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"],
+                "acquired_round": game_state["round"],
+                "acquired_move": move,
+                "acquisition_method": "Draw from rep range",
+                "played_round": None,
+                "played_move": None,
+                "discarded_round": None,
+                "discarded_move": None,
+            })
 
 
 def cutDown_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
@@ -1917,7 +2287,7 @@ def increaseSize_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move)
         })
 
 
-def discardTokens_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
+def discardTokens_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, log, data_idx):
     # Breeding token history
     if "from sponsor card" in line["log"]:
         if line["args"]["player_id"] == p1_id:
@@ -1929,6 +2299,61 @@ def discardTokens_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move
             p2_info["breeding_token_history"].append({
                 "round": game_state["round"],
                 "move": move
+            })
+    # Geo cube
+    if line["log"] == "${player_name} removes ${continent} marker from their map":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["geo_cube_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "continent": line["args"]["continent"][1:-1].capitalize()
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["geo_cube_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "continent": line["args"]["continent"][1:-1].capitalize()
+            })
+    # Multiplier used history
+    if line["log"] == "${player_name} uses a multiplier token":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["multiplier_used_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "action": log["data"][data_idx - 1]["args"]["action_card_name"] if "action_card_name" in log["data"][data_idx - 1]["args"] else "x-back",
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["multiplier_used_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "action": log["data"][data_idx - 1]["args"]["action_card_name"] if "action_card_name" in log["data"][data_idx - 1]["args"] else "x-back",
+            })
+    # Okapi token
+    if game_state["in_marketing_action"] and "meeples" in line["args"] and line["args"]["meeples"] and line["args"]["meeples"][0]["location"] == "S253_OkapiStable":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["marketing_history"][-1]["source"] = "Okapi"
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["marketing_history"][-1]["source"] = "Okapi"
+    # Marketing token MW
+    if "meeples" in line["args"] and line["args"]["meeples"] and line["args"]["meeples"][0]["type"] == "bonus-sponsor-gray":
+        game_state["in_mw_marketing_token"] = True
+    # Bonus tile history
+    if "meeples" in line["args"] and line["args"]["meeples"] and line["args"]["meeples"][0]["type"] in ("bonus-sponsor-gray", "bonus-icon", "bonus-ignore-conditions", "bonus-extra-shift"):
+        if line["args"]["meeples"][0]["type"] == "bonus-ignore-conditions":
+            game_state["ignore_conditions_bonus_active"] = True
+        if line["args"]["player_id"] == p1_id:
+            p1_info["bonus_tile_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "tile": line["args"]["meeples"][0]["type"],
+                "animal": None,
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["bonus_tile_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "tile": line["args"]["meeples"][0]["type"],
+                "animal": None,
             })
 
 
@@ -1946,6 +2371,100 @@ def discardCardsOnDisplay_handler(line, p1_info, p2_info, p1_id, p2_id, game_sta
                 "round": game_state["round"],
                 "move": move,
                 "card": line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"]
+            })
+    # Digging history - from display
+    if line["log"] == "${player_name} digs ${card_names} from the display" and line["args"]["card_names"]["args"]:
+        digging_cards = True if game_state["in_cards_action"] else False
+        if line["args"]["player_id"] == p1_id:
+            p1_info["digging_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "card": line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"],
+                "from_hand": False,
+                "digging_cards": digging_cards
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["digging_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "card": line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"],
+                "from_hand": False,
+                "digging_cards": digging_cards
+            })
+    # Shark attack history
+    if "Shark Attack effect" in line["log"]:
+        source = ""
+        if game_state["current_played_animals"] and "Sand Tiger Shark" == game_state["current_played_animals"][-1]:
+            source = "Sand Tiger Shark"
+        elif game_state["symbiosis_shark_attack"]:
+            game_state["symbiosis_shark_attack"] = False
+            source = "Symbiosis"
+        elif any(a.upper() in REEF_ANIMALS for a in game_state["current_played_animals"]):
+            source = "Reef"
+        else:
+            source = "Lagoon"
+        if line["args"]["player_id"] == p1_id:
+            if line["args"]["card_names"]["args"]:
+                p1_info["shark_attack_history"].append({
+                    "round": game_state["round"],
+                    "move": move,
+                    "cards": [x["args"]["card_name"] for x in line["args"]["card_names"]["args"].values() if isinstance(x, dict )],
+                    "source": source,
+                    "appeal": 0
+                })
+            else:
+                game_state["shark_attacking_marked_cards"] = True
+                game_state["shark_attacking_player_id"] = p1_id
+                p1_info["shark_attack_history"].append({
+                    "round": game_state["round"],
+                    "move": move,
+                    "cards": [],
+                    "source": source,
+                    "appeal": 0
+                })
+        elif line["args"]["player_id"] == p2_id:
+            if line["args"]["card_names"]["args"]:
+                p2_info["shark_attack_history"].append({
+                    "round": game_state["round"],
+                    "move": move,
+                    "cards": [x["args"]["card_name"] for x in line["args"]["card_names"]["args"].values() if isinstance(x, dict )],
+                    "source": source,
+                    "appeal": 0
+                })
+            else:
+                game_state["shark_attacking_marked_cards"] = True
+                game_state["shark_attacking_player_id"] = p2_id
+                p2_info["shark_attack_history"].append({
+                    "round": game_state["round"],
+                    "move": move,
+                    "cards": [],
+                    "source": source,
+                    "appeal": 0
+                })
+    # Wave history
+    if line["log"] == "Removing ${n} cards of the display due to Wave icons reveal: ${card_names}":
+        p1_info["wave_history"].append({
+            "round": game_state["round"],
+            "move": move,
+            "placement_bonus": False
+        })
+        p2_info["wave_history"].append({
+            "round": game_state["round"],
+            "move": move,
+            "placement_bonus": False
+        })
+    if line["log"] == "${player_name} removes ${n} cards of the display due to Wave bonus placement: ${card_names}":
+        if line["args"]["player_id"] == p1_id:
+            p1_info["wave_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "placement_bonus": True
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["wave_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "placement_bonus": True
             })
 
 
@@ -1978,6 +2497,20 @@ def addMeeples_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
                 "move": move,
                 "actions": [game_state["action_cards_id_map"][int(x["location"].split("_")[-1])] for x in line["args"]["meeples"]]
             })
+    # X2 gained history
+    if "adds a multiplier token on action card" in line["log"]:
+        if line["args"]["player_id"] == p1_id:
+            p1_info["multiplier_gained_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "action": line["args"]["action_card_name"]
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["multiplier_gained_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "action": line["args"]["action_card_name"]
+            })
 
 
 def hypnosis_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
@@ -1995,14 +2528,26 @@ def hypnosis_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
 
 
 def midmessage_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, log, data_idx):
-    # Lake determination
-    if "gets an extra action" in line["log"] and "source" in line["args"] and line["args"]["source"] == "map bonus space":
+    # Determination history
+    if "gets an extra action" in line["log"]:
         if line["args"]["player_id"] == p1_id:
-            p1_info["project_rewards"][-1]["reward"] = "Determination"
-            game_state["p1_in_lake_determination"] = True
+            if "source" in line["args"] and line["args"]["source"] == "map bonus space":
+                p1_info["project_rewards"][-1]["reward"] = "Determination"
+                game_state["determination_source"] = "Silver Lake"
+            elif "source" in line["args"] and line["args"]["source"] == "Association4":
+                game_state["determination_source"] = "Determination Association"
+            elif "card_name" in line["args"]:
+                game_state["determination_source"] = line["args"]["card_name"]
+            game_state["p1_in_determination"] = True
         elif line["args"]["player_id"] == p2_id:
-            p2_info["project_rewards"][-1]["reward"] = "Determination"
-            game_state["p2_in_lake_determination"] = True
+            if "source" in line["args"] and line["args"]["source"] == "map bonus space":
+                p2_info["project_rewards"][-1]["reward"] = "Determination"
+                game_state["determination_source"] = "Silver Lake"
+            elif "source" in line["args"] and line["args"]["source"] == "Association4":
+                game_state["determination_source"] = "Determination Association"
+            elif "card_name" in line["args"]:
+                game_state["determination_source"] = line["args"]["card_name"]
+            game_state["p2_in_determination"] = True
     # Pav build history
     if "uses Build1 effect" in line["log"]:
         cost = log["data"][data_idx+1]["args"]["amount_money"]
@@ -2062,6 +2607,102 @@ def midmessage_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move, l
                 "round": game_state["round"],
                 "move": move
             })
+    # Hunter animals
+    if "has no animal left in hand and gains Hunter ${n} (Animals 2)" in line["log"]:
+        if line["args"]["player_id"] == p1_id:
+            p1_info["hunter_animals_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "hunt": line["args"]["n"]
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["hunter_animals_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "hunt": line["args"]["n"]
+            })
+    # Symbiosis
+    if "Symbiosis effect" in line["log"]:
+        if line["args"]["card_name"] == "Sand Tiger Shark":
+            game_state["symbiosis_shark_attack"] = True
+        if line["args"]["player_id"] == p1_id:
+            p1_info["symbiosis_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "card_name": line["args"]["card_name"]
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["symbiosis_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "card_name": line["args"]["card_name"]
+            })
+    # Engineer history
+    if line["log"] == "${player_name} uses the Engineer effect":
+        game_state["in_engineer_effect"] = True
+        if line["args"]["player_id"] == p1_id:
+            p1_info["engineer_history"].append({
+                "round": game_state["round"],
+                "move": move
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["engineer_history"].append({
+                "round": game_state["round"],
+                "move": move
+            })
+    # Qlab history
+    if "thanks to their Quarantine Lab sponsor card" in line["log"]:
+        ability = line["log"].split("by ")[1].split(" ")[0]
+        last_player_id = None
+        if p1_info["animals_action_history"] and p2_info["animals_action_history"] and p1_info["animals_action_history"][-1]["move"] > p2_info["animals_action_history"][-1]["move"]:
+            last_player_id = p1_id
+        elif p1_info["animals_action_history"] and p2_info["animals_action_history"] and p1_info["animals_action_history"][-1]["move"] < p2_info["animals_action_history"][-1]["move"]:
+            last_player_id = p2_id
+        elif p1_info["animals_action_history"] and not p2_info["animals_action_history"]:
+            last_player_id = p1_id
+        elif not p1_info["animals_action_history"] and p2_info["animals_action_history"]:
+            last_player_id = p2_id
+        if line["args"]["player_id"] == p1_id and game_state["qlab_owner_id"] != last_player_id:
+            p1_info["qlab_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "ability": ability
+            })
+        elif line["args"]["player_id"] == p2_id and game_state["qlab_owner_id"] != last_player_id:
+            p2_info["qlab_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "ability": ability
+            })
+    # Reef history
+    if line["log"] == "${player_name} triggers its reef abilities":
+        game_state["in_reef_effect"] = True
+        if line["args"]["player_id"] == p1_id:
+            p1_info["reef_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "activations": [REEF_ABILITIES[x.upper()] for x in game_state["p1_reef_animals"]]
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["reef_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "activations": [REEF_ABILITIES[x.upper()] for x in game_state["p2_reef_animals"]]
+            })
+    # Cap history
+    if "cannot have more than" in line["log"] or "cannot exceed" in line["log"]:
+        if line["args"]["player_id"] == p1_id:
+            p1_info["cap_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "type": line["log"].split(" ")[-1]
+            })
+        elif line["args"]["player_id"] == p2_id:
+            p2_info["cap_history"].append({
+                "round": game_state["round"],
+                "move": move,
+                "type": line["log"].split(" ")[-1]
+            })
 
 
 def pStoreCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
@@ -2111,4 +2752,71 @@ def simpleNode_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
         p2_info["breakpoint"].append({
             "move": move,
             "type": "lastmove",
+        })
+
+
+def markAssign_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
+    # Mark into hand
+    for card in line["args"]["card_names"]["args"].values():
+        if isinstance(card, dict):
+            if line["args"]["player_id"] == p1_id:
+                p1_info["cards_life_cycle"].append({
+                    "card": card["args"]["card_name"],
+                    "acquired_round": game_state["round"],
+                    "acquired_move": move,
+                    "acquisition_method": "Mark",
+                    "played_round": None,
+                    "played_move": None,
+                    "discarded_round": None,
+                    "discarded_move": None,
+                })
+            elif line["args"]["player_id"] == p2_id:
+                p2_info["cards_life_cycle"].append({
+                    "card": card["args"]["card_name"],
+                    "acquired_round": game_state["round"],
+                    "acquired_move": move,
+                    "acquisition_method": "Mark",
+                    "played_round": None,
+                    "played_move": None,
+                    "discarded_round": None,
+                    "discarded_move": None,
+                })
+    if game_state["shark_attacking_marked_cards"]:
+        if game_state["shark_attacking_player_id"] == p1_id:
+            p1_info["shark_attack_history"][-1]["cards"].append(line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"])
+        elif game_state["shark_attacking_player_id"] == p2_id:
+            p2_info["shark_attack_history"][-1]["cards"].append(line["args"]["card_names"]["args"]["card_name_0"]["args"]["card_name"])
+        game_state["shark_attacking_marked_cards"] = False
+        game_state["shark_attacking_player_id"] = None
+
+
+def markCard_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
+    # Mark history
+    if line["args"]["player_id"] == p1_id:
+        p1_info["mark_history"].append({
+            "round": game_state["round"],
+            "move": move,
+            "card": [x["args"]["card_name"] for x in line["args"]["card_names"]["args"].values() if isinstance(x, dict)][0],
+        })
+    elif line["args"]["player_id"] == p2_id:
+        p2_info["mark_history"].append({
+            "round": game_state["round"],
+            "move": move,
+            "card": [x["args"]["card_name"] for x in line["args"]["card_names"]["args"].values() if isinstance(x, dict)][0],
+        })
+
+
+def gainMarked_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
+    # 2 money from mark
+    if line["args"]["player_id"] == p1_id:
+        p1_info["mark_2money_history"].append({
+            "round": game_state["round"],
+            "move": move,
+            "card": line["args"]["card_name"],
+        })
+    elif line["args"]["player_id"] == p2_id:
+        p2_info["mark_2money_history"].append({
+            "round": game_state["round"],
+            "move": move,
+            "card": line["args"]["card_name"],
         })

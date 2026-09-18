@@ -1,0 +1,2853 @@
+[
+  {
+    "name": "player",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "player_id",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "table_id",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "has_round_1_release",
+    "type": "BOOLEAN",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "round_1_release",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "has_round_1_upgrade",
+    "type": "BOOLEAN",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "round_1_upgrade",
+    "type": "STRING",
+    "mode": "REPEATED"
+  },
+  {
+    "name": "first_upgrade",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "second_upgrade",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "third_upgrade",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "fourth_upgrade",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "fifth_upgrade",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "played_animals",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "animal",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cost",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "from_display",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "order",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "building",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "played_sponsors",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "sponsor",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "order",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "from_display",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cost",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "played_projects",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "project",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "order",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "from_hand",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "leeching",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "slot",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cost",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "project_rewards",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "project",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cp",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "reward",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "order",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "base_project_1",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "base_project_2",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "base_project_3",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "first_draft",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "second_draft",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "endgame_scores",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "endgame",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cp",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "endgame_from_sponsors",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "sponsor",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cp",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "appeal",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "cp_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cp",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "appeal_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "appeal",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "pack_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "appeal",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "discarded_endgame",
+    "type": "STRING",
+    "mode": "REPEATED"
+  },
+  {
+    "name": "2cp_worker",
+    "type": "BOOLEAN",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "small_aquarium_built",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "large_aquarium_built",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "petting_zoo_built",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "reptile_house_built",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "aviary_built",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "1_size_enclosure_built",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "2_size_enclosure_built",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "3_size_enclosure_built",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "4_size_enclosure_built",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "5_size_enclosure_built",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "display_cards",
+    "type": "STRING",
+    "mode": "REPEATED"
+  },
+  {
+    "name": "break_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "action",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "n",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "break",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "triggered_break",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "animals_action_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "strength",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "x_token_spent",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "upgraded",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "sponsors_action_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "strength",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "x_token_spent",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "upgraded",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "association_action_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "strength",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "x_token_spent",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "upgraded",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "partner_zoo",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "university",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "take_2_rep",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "project",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "2_rep",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "build_action_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "strength",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "x_token_spent",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "upgraded",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "1_size",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "2_size",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "3_size",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "4_size",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "5_size",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "petting_zoo",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "small_aquarium",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "large_aquarium",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "reptile_house",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "aviary",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "kiosk",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      },
+      {
+        "name": "pavilion",
+        "type": "RECORD",
+        "mode": "REPEATED",
+        "fields": [
+          {
+            "name": "cost",
+            "type": "INTEGER",
+            "mode": "NULLABLE"
+          },
+          {
+            "name": "location",
+            "type": "STRING",
+            "mode": "NULLABLE"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cards_action_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "strength",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "x_token_spent",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "upgraded",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "type",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "released_animals",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "animal",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "from_enclosure",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "snap_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "source",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "donation_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "money",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "order",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "hunt_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "discard",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "keep",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "scuba_dive_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "discard",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "keep",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "perception_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "discard",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "keep",
+        "type": "STRING",
+        "mode": "REPEATED"
+      }
+    ]
+  },
+  {
+    "name": "scavenging_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "discard",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "keep",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "resistance_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "discard",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "keep",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "cards_magneted",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cards",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "source",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "action_cards_draft",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "choices",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "cycle",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "cards_life_cycle",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "acquired_round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "acquired_move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "acquisition_method",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "played_round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "played_move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "discarded_round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "discarded_move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "sponsor_building",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "sponsor",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "location",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "turn_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "turn",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "start_move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "end_move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "waza_special",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "adapt_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "draw",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "discard",
+        "type": "STRING",
+        "mode": "REPEATED"
+      }
+    ]
+  },
+  {
+    "name": "park_bonus",
+    "type": "RECORD",
+    "mode": "NULLABLE",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "type",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "location",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "sponsor_value_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "source",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "money",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "appeal",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cp",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "rep",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "xtoken",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "money_sponsors_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "money",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "breakpoint",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "type",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "pouch_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cards",
+        "type": "STRING",
+        "mode": "REPEATED"
+      }
+    ]
+  },
+  {
+    "name": "sunbathing_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cards",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "money",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "sunbathing_sponsors_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "effect",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "xback_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "action",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "clever_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "action",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "clever_cards",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cost",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "conference_aus_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "old_size",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "old_location",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "new_size",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "new_location",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "building_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "type",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "id",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "location",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "glide_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "glided",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "effects",
+        "type": "STRING",
+        "mode": "REPEATED"
+      }
+    ]
+  },
+  {
+    "name": "rep_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "rep",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "xtoken_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "xtoken",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "boost_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "action",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "strength",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "breeding_token_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "expedition_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "cutdown_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "size",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "location",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "determination_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "action",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "source",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "quadrant_trigger",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "quadrant",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "pilfer_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "double_pilfer",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cards",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "money",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "store_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "store",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "worker_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "16rep_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "bonus",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "pav_build_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cost",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "kiosk_build_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cost",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "terrain_build_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "upgraded",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "x_asso_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "worker_hire",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "hire_asso_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "money_income_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "break",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "appeal",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "kiosk",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "map",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "sponsors",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "bonus",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "overall",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "constriction_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "actions",
+        "type": "STRING",
+        "mode": "REPEATED"
+      }
+    ]
+  },
+  {
+    "name": "venom_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "actions",
+        "type": "STRING",
+        "mode": "REPEATED"
+      }
+    ]
+  },
+  {
+    "name": "hypno_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "action",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "strength",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "x_token_spent",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "obs_appeal_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "geo_cube_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "continent",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "bonus",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "tuck_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "from_hand",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "lagoon_person_sponsor_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "snap_sponsors_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "discard",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "marketing_sponsors_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "discard",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "hunter_animals_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "hunt",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "appeal_animals_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "deter_asso_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "action",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "digging_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "from_hand",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "digging_cards",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "shark_attack_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cards",
+        "type": "STRING",
+        "mode": "REPEATED"
+      },
+      {
+        "name": "source",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "appeal",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "mark_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "mark_2money_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "mark_1rep_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "trade_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "lose",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "gain",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "action",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "multiplier_gained_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "action",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "multiplier_used_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "action",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "opening_cards",
+    "type": "STRING",
+    "mode": "REPEATED"
+  },
+  {
+    "name": "endgame",
+    "type": "STRING",
+    "mode": "REPEATED"
+  },
+  {
+    "name": "Build_Action_Card_Number",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "build_starting_strength",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "Cards_Action_Card_Number",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "cards_starting_strength",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "Animals_Action_Card_Number",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "animals_starting_strength",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "Association_Action_Card_Number",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "association_starting_strength",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "Sponsors_Action_Card_Number",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "sponsors_starting_strength",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "opening_discard",
+    "type": "STRING",
+    "mode": "REPEATED"
+  },
+  {
+    "name": "opening_keep",
+    "type": "STRING",
+    "mode": "REPEATED"
+  },
+  {
+    "name": "5cp_bonus",
+    "type": "STRING",
+    "mode": "REPEATED"
+  },
+  {
+    "name": "8cp_bonus",
+    "type": "STRING",
+    "mode": "REPEATED"
+  },
+  {
+    "name": "chosen_8cp_bonus",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "chosen_5cp_bonus",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "wave_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "placement_bonus",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "engineer_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "building",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "qlab_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "ability",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "marketing_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "cost",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "source",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "reef_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "activations",
+        "type": "STRING",
+        "mode": "REPEATED"
+      }
+    ]
+  },
+  {
+    "name": "bonus_tile_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "tile",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "animal",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "symbiosis_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "card_name",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "extra_shift_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "zone",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "reef",
+        "type": "BOOLEAN",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "cap_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "type",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "placement_bonus_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "bonus",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  },
+  {
+    "name": "iconic_history",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "fields": [
+      {
+        "name": "round",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "move",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "appeal",
+        "type": "INTEGER",
+        "mode": "NULLABLE"
+      },
+      {
+        "name": "animal",
+        "type": "STRING",
+        "mode": "NULLABLE"
+      }
+    ]
+  }
+]

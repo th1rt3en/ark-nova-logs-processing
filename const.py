@@ -51,14 +51,14 @@ SIZE_1_ANIMALS = {
     "VEILED CHAMELEON", "CHINESE WATER DRAGON", "EUROPEAN POND TURTLE", "COMMON EUROPEAN ADDER", "COMMON WALL LIZARD",
     "EUROPEAN GRASS SNAKE", "SLOW WORM", "THORNY DEVIL", "SHOEBILL", "SNOWY OWL", "SCARLET MACAW", "BARN OWL", 
     "LESSER BIRD-OF-PARADISE", "(DOMESTIC) GOAT", "SHEEP", "HORSE", "DONKEY", "DOMESTIC RABBIT", "MANGALICA",
-    "GUINEA PIG", "ALPACA", "COCONUT LORIKEET", "BENNETT'S WALLABY", "MAGNIFICIENT SEA ANEMONE", "ORANGE CLOWNFISH",
+    "GUINEA PIG", "ALPACA", "COCONUT LORIKEET", "BENNETT'S WALLABY", "MAGNIFICENT SEA ANEMONE", "ORANGE CLOWNFISH",
     "PALETTE SURGEONFISH", "ZOOPLANKTON", "SHARKNOSE GOBY", "AMERICAN WHITESPOTTED FILEFISH", "MEDITERRANEAN RAINBOW WRASSE",
     "TAMBAQUI", "VIETNAMESE POT-BELLIED PIG", "SHORT-SNOUTED SEAHORSE"
 }
 SIZE_2_ANIMALS = {
     "CARACAL", "SUN BEAR", "SOUTH AMERICAN COATI", "EUROPEAN BADGER", "AUSTRALIAN DINGO", "GREVY'S ZEBRA",
     "PYGMY HIPPOPOTAMUS", "RED PANDA", "MALAYAN TAPIR", "LLAMA", "MOUNTAIN TAPIR", "ALPINE IBEX", "PLATYPUS",
-    "COMMON WOMBAT", "BARBARY MACAQUE", "DUSKY LEAF MONKEY", "PANAMANIAN WHITE-FACED CAPUCHIN", "ECUADORIAN SQUIRREL MONKEY",
+    "COMMON WOMBAT", "BARBARY MACAQUE", "DUSKY-LEAF MONKEY", "PANAMANIAN WHITE-FACED CAPUCHIN", "ECUADORIAN SQUIRREL MONKEY",
     "WESTERN GREEN MAMBA", "ROCK MONITOR", "INDIAN ROCK PYTHON", "KING COBRA", "ANACONDA", "BOA CONSTRICTOR",
     "FRILLED LIZARD", "INLAND TAIPAN", "LESSER FLAMINGO", "GREAT HORNBILL", "GREATER RHEA", "EURASIAN EAGLE-OWL",
     "LAUGHING KOOKABURRA", "BLACKSIDE HAWKFISH", "SOUTHERN BLUE-RINGED OCTOPUS", "LONGHORN COWFISH", "BLACKBAR TRIGGERFISH",
@@ -92,6 +92,28 @@ HYPNO_ANIMALS = {
 }
 HUNT_ANIMALS = {
     "BRAHMINY KITE", "LEOPARD", "STOAT", "YELLOW-THROATED MARTEN", "JAGUAR", "CARACAL"
+}
+REEF_ANIMALS = {
+    "MAGNIFICENT SEA ANEMONE", "ORANGE CLOWNFISH", "PALETTE SURGEONFISH", "BLACKSIDE HAWKFISH", "SOUTHERN BLUE-RINGED OCTOPUS",
+    "SHARKNOSE GOBY", "LONGHORN COWFISH", "BLACKBAR TRIGGERFISH", "DEVIL FIREFISH", "AMERICAN WHITESPOTTED FILEFISH", 
+    "GUINEAFOWL PUFFER", "BLUESPOTTED RIBBONTAIL RAY", "HUMPHEAD WRASSE", "COASTAL MANTA RAY", "CARIBBEAN REEF SHARK"
+}
+REEF_ABILITIES = {
+    "MAGNIFICENT SEA ANEMONE": "Mark",
+    "ORANGE CLOWNFISH": "2 appeal",
+    "PALETTE SURGEONFISH": "Trade",
+    "BLACKSIDE HAWKFISH": "Posturing 1",
+    "SOUTHERN BLUE-RINGED OCTOPUS": "3 money",
+    "SHARKNOSE GOBY": "Helpful",
+    "LONGHORN COWFISH": "Boost: Sponsors",
+    "BLACKBAR TRIGGERFISH": "Draw from rep range",
+    "DEVIL FIREFISH": "Inventive",
+    "AMERICAN WHITESPOTTED FILEFISH": "Clever",
+    "GUINEAFOWL PUFFER": "1 rep",
+    "BLUESPOTTED RIBBONTAIL RAY": "Digging 1",
+    "HUMPHEAD WRASSE": "Extra Shift",
+    "COASTAL MANTA RAY": "1 CP",
+    "CARIBBEAN REEF SHARK": "Shark Attack 1"
 }
 SMALL_ANIMALS = SIZE_1_ANIMALS.union(SIZE_2_ANIMALS)
 LARGE_ANIMALS = SIZE_4_ANIMALS.union(SIZE_5_ANIMALS)
@@ -186,7 +208,6 @@ PLAYER_INFO = {
     "4_size_enclosure_built": 0,
     "5_size_enclosure_built": 0,
     "display_cards": [],
-    "cards_drawn": [],
     "break_history": [],
     "animals_action_history": [],
     "sponsors_action_history": [],
@@ -226,7 +247,7 @@ PLAYER_INFO = {
     "breeding_token_history": [],
     "expedition_history": [],
     "cutdown_history": [],
-    "lake_determination": {},
+    "determination_history": [],
     "quadrant_trigger": [],
     "pilfer_history": [],
     "store_history": [],
@@ -247,4 +268,26 @@ PLAYER_INFO = {
     "tuck_history": [],
     "lagoon_person_sponsor_history": [],
     "snap_sponsors_history": [],
+    "marketing_sponsors_history": [],
+    "hunter_animals_history": [],
+    "appeal_animals_history": [],
+    "digging_history": [],
+    "shark_attack_history": [],
+    "mark_history": [],
+    "mark_2money_history": [],
+    "mark_1rep_history": [],
+    "trade_history": [],
+    "multiplier_gained_history": [],
+    "multiplier_used_history": [],
+    "wave_history": [],
+    "engineer_history": [],
+    "qlab_history": [],
+    "marketing_history": [],
+    "reef_history": [],
+    "bonus_tile_history": [],
+    "symbiosis_history": [],
+    "extra_shift_history": [],
+    "cap_history": [],
+    "placement_bonus_history": [],
+    "iconic_history": [],
 }

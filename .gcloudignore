@@ -1,0 +1,19 @@
+.gcloudignore
+.git
+.gitignore
+
+# Python bytecode / caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Tests and local-only scripts
+tests/
+test_*.py
+test.ipynb
+pytest.ini
+
+# Local dev data (not needed at runtime; main.py reads map_info from BigQuery)
+data/
+map_info.json
+output.json
