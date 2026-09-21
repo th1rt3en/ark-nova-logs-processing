@@ -2849,5 +2849,10 @@
         "mode": "NULLABLE"
       }
     ]
+  },
+  {
+    "name": "updated_at",
+    "type": "TIMESTAMP",
+    "mode": "NULLABLE"
   }
 ]

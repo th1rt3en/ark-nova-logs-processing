@@ -64,6 +64,9 @@ def process_file(file_name):
             table_ids.add(int(log_data["logs"][0]["table_id"]))
             result = parse_log(log_data, map_info)
             if result and result[0]:
+                updated_at = datetime.now(timezone.utc).isoformat()
+                for info in result:
+                    info["updated_at"] = updated_at
                 data.extend(result)
     except Exception as e:
         print(f"Error processing table {log_data['logs'][0]['table_id']}: {e}")

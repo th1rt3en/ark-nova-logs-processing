@@ -14,8 +14,10 @@ from google.cloud import bigquery
 bq_client = bigquery.Client()
 gcs_client = storage.Client()
 BUCKET_NAME = "temp-common-storage"
-LOGS_PREFIX = "all_games_logs/archive/20260821_0"
+LOGS_PREFIX = "all_games_logs/archive/20260817"
 BATCH_SIZE = int(os.environ.get("BATCH_SIZE", 500))
+SKIP_FILENAME_CHECK = os.environ.get("SKIP_FILENAME_CHECK", "false").lower() == "true"
+SKIP_TABLE_ID_CHECK = os.environ.get("SKIP_TABLE_ID_CHECK", "false").lower() == "true"
 SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema.json")
 GAME_LOG_STAT_SCHEMA = bq_client.schema_from_json(SCHEMA_PATH)
 # map_info = bq_client.query("""SELECT DISTINCT table_id, player_id, map FROM `ark_nova.all_games_stat`""").result().to_dataframe()
@@ -30,19 +32,33 @@ def list_gcs_files():
 
 
 def check_process_files(files):
-    # processed_files = set()
-    # query = """
-    #     SELECT DISTINCT filename
-    #     FROM `ark_nova.logs_processing_history`
-    # """
-    # result = bq_client.query(query).result().to_dataframe()
-    # if not result.empty:
-    #     processed_files = set(result["filename"].tolist())
-    # return [f for f in files if f not in processed_files]
-    return files
+    if SKIP_FILENAME_CHECK:
+        return files
+    processed_files = set()
+    query = """
+        SELECT DISTINCT filename
+        FROM `ark_nova_processing.logs_processing_history`
+    """
+    result = bq_client.query(query).result().to_dataframe()
+    if not result.empty:
+        processed_files = set(result["filename"].tolist())
+    return [f for f in files if f not in processed_files]
 
 
-def process_file(file_name):
+def get_processed_table_ids():
+    if SKIP_TABLE_ID_CHECK:
+        return set()
+    query = """
+        SELECT DISTINCT table_id
+        FROM `ark_nova_processing.logs_processing_history`, UNNEST(table_ids) AS table_id
+    """
+    result = bq_client.query(query).result().to_dataframe()
+    if result.empty:
+        return set()
+    return set(result["table_id"].tolist())
+
+
+def process_file(file_name, processed_table_ids):
     print(f"Processing file: {file_name}")
     out = []
     table_ids = set()
@@ -52,13 +68,25 @@ def process_file(file_name):
         data = blob.download_as_bytes()
         content = gzip.decompress(data).decode("utf-8")
         for line in content.splitlines():
-            log_data = json.loads(line)["data"]
-            table_ids.add(int(log_data["logs"][0]["table_id"]))
-            result = parse_log(log_data, map_info)
-            if result and result[0]:
-                out.extend(result)
+            try:
+                log_data = json.loads(line)["data"]
+                table_id = int(log_data["logs"][0]["table_id"])
+                if table_id in processed_table_ids:
+                    print(f"Skipping already processed table {table_id}")
+                    continue
+                print(f"Processing log for table {table_id}")
+                table_ids.add(table_id)
+                result = parse_log(log_data, map_info)
+                if result and result[0]:
+                    updated_at = datetime.now(timezone.utc).isoformat()
+                    for info in result:
+                        info["updated_at"] = updated_at
+                    out.extend(result)
+            except Exception as e:
+                print(f"Error processing table {log_data['logs'][0]['table_id']}: {e}")
+                print(format_exc())
     except Exception as e:
-        print(f"Error processing table {log_data['logs'][0]['table_id']}: {e}")
+        print(f"Error processing file {file_name}: {e}")
         print(format_exc())
     return out, sorted(table_ids)
     
@@ -117,11 +145,13 @@ def main():
     files_to_process = files_to_process[:BATCH_SIZE]
     print(f"Processing {len(files_to_process)} files. ({time.perf_counter() - start:.2f}s)")
 
+    processed_table_ids = get_processed_table_ids()
+
     start = time.perf_counter()
     futures = {}
     with ThreadPoolExecutor(max_workers=4) as exec:
         for file_name in files_to_process:
-            futures[exec.submit(process_file, file_name)] = file_name
+            futures[exec.submit(process_file, file_name, processed_table_ids)] = file_name
 
     for future, file_name in futures.items():
         processed_data, table_ids = future.result()
