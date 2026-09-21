@@ -585,7 +585,7 @@ def buyAnimal_handler(line, p1_info, p2_info, p1_id, p2_id, game_state, move):
         if "buildings" in line["args"] and line["args"]["buildings"]:
             building = ",".join(x["type"] for x in line["args"]["buildings"])
         elif "building" in line["args"] and line["args"]["building"]:
-            building = line["args"]["building"]
+            building = line["args"]["building"]["type"]
         game_state["current_played_animals"].append(line["args"]["card_name"])
         if line["args"]["player_id"] == p1_id:
             p1_info["played_animals"].append({

@@ -13,16 +13,29 @@ bq_client = bigquery.Client()
 gcs_client = storage.Client()
 BUCKET_NAME = "temp-common-storage"
 LOGS_PREFIX = "all_games_logs/preprocessed"
-BATCH_SIZE = int(os.environ.get("BATCH_SIZE", 500))
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", 50))
+SKIP_OFFSET = os.environ.get("SKIP_OFFSET", "false").lower() == "true"
 SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema.json")
 GAME_LOG_STAT_SCHEMA = bq_client.schema_from_json(SCHEMA_PATH)
 map_info = bq_client.query("""SELECT DISTINCT table_id, player_id, map FROM `ark_nova.all_games_stat`""").result().to_dataframe()
 map_info = map_info.groupby('table_id').apply(lambda g: dict(zip(g['player_id'], g['map']))).to_dict()
 
 
+def get_last_processed_filename():
+    query = """
+        SELECT MAX(filename) AS max_filename
+        FROM `ark_nova.logs_processing_history`
+    """
+    result = bq_client.query(query).result().to_dataframe()
+    if result.empty or pd.isna(result["max_filename"].iloc[0]):
+        return None
+    return result["max_filename"].iloc[0]
+
+
 def list_gcs_files():
+    start_offset = None if SKIP_OFFSET else get_last_processed_filename()
     bucket = gcs_client.bucket(BUCKET_NAME)
-    blobs = bucket.list_blobs(prefix=LOGS_PREFIX)
+    blobs = bucket.list_blobs(prefix=LOGS_PREFIX, start_offset=start_offset)
     return [blob.name for blob in blobs]
 
 
